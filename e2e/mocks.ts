@@ -22,6 +22,7 @@ export const MOCK_CONFIG = {
   BEACON_NETWORK_ENABLED: false,
   CLIENT_ID: null,
   OPENID_CONFIG_URL: null,
+  BANNER_REPO: null,
 };
 
 export async function mockPublicConfig(page: Page, overrides: Partial<PublicConfig> = {}) {

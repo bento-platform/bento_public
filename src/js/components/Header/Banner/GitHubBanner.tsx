@@ -23,7 +23,7 @@ const AnnouncementAlert = () => {
 
 export const AnnouncementBanner = () => (
   <div id="site-banner">
-    <Suspense fallback={<Skeleton active avatar paragraph={{ rows: 1 }} />}>
+    <Suspense fallback={<Skeleton active avatar paragraph={{ rows: 2 }} title={false} />}>
       <AnnouncementAlert />
     </Suspense>
   </div>
