@@ -1,5 +1,5 @@
 import { Suspense, use } from 'react';
-import { Alert, Skeleton } from 'antd';
+import { Alert, Skeleton, Typography } from 'antd';
 import { announcementsUrl } from '@/constants/configConstants';
 import { type AnnouncementResponse } from '@/types/announcements';
 import { useLanguage } from '@/hooks';
@@ -18,13 +18,28 @@ const AnnouncementAlert = () => {
   const text = announcement.translations[language] ?? announcement.translations[announcement.defaultLocale];
   if (!text) return null;
 
-  return <Alert title={text.title} description={text.description} type={announcement.type} showIcon banner closable />;
+  return (
+    <Alert
+      title={<EllipsisLine text={text.title} />}
+      description={<EllipsisLine text={text.description} />}
+      type={announcement.type}
+      showIcon
+      banner
+      closable
+    />
+  );
 };
 
 export const AnnouncementBanner = () => (
   <div id="site-banner">
-    <Suspense fallback={<Skeleton active avatar paragraph={{ rows: 2 }} title={false} />}>
+    <Suspense fallback={<Skeleton active avatar paragraph={{ rows: 1 }} title={false} />}>
       <AnnouncementAlert />
     </Suspense>
   </div>
+);
+
+const EllipsisLine = ({ text }: { text: string }) => (
+  <Typography.Paragraph style={{ margin: 0, color: 'inherit' }} ellipsis={{ rows: 1, tooltip: text }}>
+    {text}
+  </Typography.Paragraph>
 );
