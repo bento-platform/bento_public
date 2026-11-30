@@ -2,15 +2,33 @@ import { BANNER_CACHE_LIFE, BANNER_REPO } from '@/env.server';
 import type { AnnouncementResponse } from '@/types/announcements';
 import { fetchLatestAnnouncement } from './fetchGithubIssue';
 
-// TODO: remove before merge; only here for testing.
-const TEST_REPO = 'https://api.github.com/repos/Pan-Canadian-Genome-Library/pcgl-common-react-components/issues';
+const isHttpUrl = (value: string): boolean => {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const configError = (): string | null => {
+  if (!isHttpUrl(BANNER_REPO)) return `BENTO_PUBLIC_BANNER_REPO is not a valid http(s) URL: '${BANNER_REPO}'`;
+  if (!Number.isInteger(BANNER_CACHE_LIFE)) return 'BENTO_PUBLIC_BANNER_CACHE_LIFE must be a non-negative integer';
+  return null;
+};
 
 export async function GET() {
-  const repoUrl = BANNER_REPO || TEST_REPO;
+  if (!BANNER_REPO) return Response.json(null satisfies AnnouncementResponse);
+
+  const error = configError();
+  if (error) {
+    console.error('Invalid announcement banner config:', error);
+    return Response.json({ error }, { status: 500 });
+  }
 
   let body: AnnouncementResponse = null;
   try {
-    body = await fetchLatestAnnouncement({ repoUrl, revalidate: BANNER_CACHE_LIFE });
+    body = await fetchLatestAnnouncement({ repoUrl: BANNER_REPO, revalidate: BANNER_CACHE_LIFE });
   } catch (err) {
     console.error('Error fetching announcement', err);
   }
