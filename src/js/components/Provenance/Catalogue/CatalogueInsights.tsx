@@ -19,7 +19,7 @@ import { FACET_CONFIG_BY_ID, type FacetConfig } from '@/features/catalogue/facet
 import { PCGL_MODE } from '@/config';
 import { COUNT_ENTITY_ORDER, COUNT_ENTITY_REGISTRY } from '@/constants/countEntities';
 import StatList, { type StatItem } from '@/components/Util/StatList';
-import RoundedCountsInfo from '@/components/Util/RoundedCountsInfo';
+import RoundedCountsInfo from '@Util/RoundedCountsInfo';
 
 import { assignColors } from '@/features/catalogue/utils';
 
