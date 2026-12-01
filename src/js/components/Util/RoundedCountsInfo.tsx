@@ -1,4 +1,4 @@
-import { Popover } from 'antd';
+import { Button, Popover } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
 
 import { useFormatNumber, useTranslationFn } from '@/hooks';
@@ -20,14 +20,13 @@ const RoundedCountsInfo = ({ rounding, className }: RoundedCountsInfoProps) => {
     <Popover
       title={t('rounded_counts.help_title')}
       content={<div style={{ maxWidth: 360 }}>{helpText}</div>}
-      trigger={['hover', 'focus', 'click']}
+      trigger={['hover', 'focus']}
     >
-      <InfoCircleOutlined
-        className={className}
-        role="button"
-        tabIndex={0}
-        aria-label={`${t('rounded_counts.help_title')}: ${helpText}`}
-        style={{ cursor: 'help' }}
+      <Button
+        type="text"
+        size="small"
+        icon={<InfoCircleOutlined className={className} aria-hidden />}
+        aria-label={t('rounded_counts.help_title')}
       />
     </Popover>
   );
