@@ -43,6 +43,8 @@ export const PCGL_MODE = DEV_SETTINGS.PCGL_MODE ?? CONFIGURED_PCGL_MODE;
 
 // Apply-for-access configuration
 export const APPLY_FOR_ACCESS_URL = config.APPLY_FOR_ACCESS_URL ?? '';
+// The dataset lock icon tells users how to apply for access, so it is only shown if they can apply somewhere.
+export const DATASET_LOCK_ICON_ENABLED = !!APPLY_FOR_ACCESS_URL;
 
 // Beacon configuration and flags
 // Routed through the same-origin proxy (which adds the user's token) when it's a Bento service on this instance

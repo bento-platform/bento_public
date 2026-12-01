@@ -35,8 +35,10 @@
   },
   "general": {
     "id": "ID",
+    "links": "Links",
     "name": "Name",
     "description": "Description",
+    "of": "of",
     "collapse_all": "Collapse All",
     "expand_all": "Expand All",
     "actions": "Actions",
@@ -166,6 +168,7 @@
   "Search by genomic variants, clinical metadata or both.": "Search by genomic variants, clinical metadata or both.",
   "Metadata": "Metadata",
   "Clear Form": "Clear Form",
+  "Clear Variant Form": "Clear Variant Form",
   "Search over clinical or phenotypic properties.": "Search over clinical or phenotypic properties.",
   "Chromosome": "Chromosome",
   "Variant start": "Variant start",
@@ -177,8 +180,6 @@
   "select a search field": "select a search field",
   "search field required": "search field required",
   "value required": "value required",
-  "maximum of": "maximum of",
-  "filters permitted": "filters permitted",
   "Enter a position number, e.g. \"100\"": "Enter a position number, e.g. \"100\"",
   "Enter a position number, e.g. \"200\"": "Enter a position number, e.g. \"200\"",
   "Enter any combination of A, C, G, T, or N": "Enter any combination of A, C, G, T, or N",
@@ -212,6 +213,8 @@
     "network_filter_toggle_help": "Choose all search filters across the network, or only those common to all beacons.",
     "home_page": "Home Page",
     "select_asm": "Select an assembly",
+    "parameters_limit_note": "A query can include at most {{max}} filter(s). The variant search counts as 1 filter.",
+    "parameters_max_remove": "Maximum of {{max}} query parameters reached. Remove a variant search or a filter to add another.",
     "variants_form_error": "Variants form should include a chromosome and either an end position or both reference and alternate bases",
     "variants_help_title": "Variant search",
     "variants_help_1": [
@@ -297,6 +300,7 @@
     "code": "Code"
   },
   "biosample": {
+    "links": "$t(general.links)",
     "biosample_id": "$t(entities.biosample_one) ID",
     "individual_id": "$t(entities.individual_one) ID",
     "sampled_tissue": "Sampled Tissue",
@@ -509,6 +513,7 @@
     "UNSOLVED": "Unsolved"
   },
   "experiment": {
+    "links": "$t(general.links)",
     "experiment_id": "$t(entities.experiment_one) ID",
     "description": "$t(general.description)",
     "protocol_url": "Protocol URL",
@@ -535,6 +540,7 @@
     "device_ontology": "Device ($t(general.ontology_class))"
   },
   "experiment_result": {
+    "links": "$t(general.links)",
     "identifier": "Identifier",
     "description": "$t(general.description)",
     "filename": "$t(file.filename)",
@@ -586,7 +592,9 @@
       "search_label": "Search {{facet}}",
       "search_matches_one": "{{count}} match",
       "search_matches_other": "{{count}} matches",
-      "search_no_matches": "No matches"
+      "search_no_matches": "No matches",
+      "my_access_toggle": "My accessible $t(entities.dataset_other, lowercase)",
+      "my_access_granted": "Granted"
     },
     "facets": {
       "program_one": "Program",
@@ -597,6 +605,8 @@
       "domain_other": "Domains",
       "taxon_one": "Taxon",
       "taxon_other": "Taxa",
+      "my_access_one": "My access",
+      "my_access_other": "My access",
       "access_one": "Access",
       "access_other": "Access",
       "license_one": "Data use",
@@ -646,7 +656,11 @@
   "dataset": {
     "expand": "more",
     "apply_for_access": "Apply For Access",
-    "get_manifest": "Get File Manifest"
+    "get_manifest": "Get File Manifest",
+    "locked": "Record-level data is restricted for this $t(entities.dataset_one, lowercase)",
+    "locked_apply_below": "$t(dataset.locked). You can apply for access by clicking the button below.",
+    "locked_sentence": "$t(dataset.locked).",
+    "apply_for_access_link": "Apply for access"
   },
   "provenance": {
     "sections": {
@@ -724,5 +738,19 @@
     "igv_error_description": "Error creating browser for assembly {{assemblyId}}",
     "track_controls": "Track controls",
     "track_controls_per_assembly": "{{assemblyId}} track controls"
+  },
+  "header": {
+    "nav": "Main navigation",
+    "skip_links": {
+      "main": "Skip to main content",
+      "footer": "Skip to about us"
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "userMenu": {
+      "label": "Account menu"
+    }
   }
 }

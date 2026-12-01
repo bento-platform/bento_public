@@ -11,13 +11,13 @@ import type { Project } from '@/types/metadata';
 import { BentoRoute } from '@/types/routes';
 import { recordDatasetBackTarget } from '@/features/ui/recordDatasetBackTarget.thunk';
 import type { KatsuEntityCountsOrBooleans } from '@/types/entities';
-import type { ResourcePermissionsState } from '@/features/auth/hooks';
 import { getCurrentPage } from '@/utils/router';
 import { useAppDispatch, useLanguage, useTranslationFn } from '@/hooks';
 import { useNavigateToScope } from '@/hooks/navigation';
 import { nonEmptyCounts } from '@/utils/counts';
 import { isoDateToString } from '@/utils/strings';
 import CountsDisplay from '@Util/CountsDisplay';
+import DatasetLockIcon from '@Util/DatasetLockIcon';
 import StatusBadge from '@Util/StatusBadge';
 import TruncatedParagraph from '@Util/TruncatedParagraph';
 import KeywordList from './KeywordList';
@@ -40,7 +40,6 @@ const Dataset = ({
   selected,
   filteredCounts,
   fromProject,
-  // permissionsData,  TODO: render a locked/unlocked icon for access based on permissions
 }: {
   parentProjectID: string;
   dataset: Dataset;
@@ -51,8 +50,6 @@ const Dataset = ({
   // Whether this dataset is being linked to from within its parent project's own page (vs. the catalogue) - recorded
   // to inform the dataset scope's back button.
   fromProject?: boolean;
-  // Permissions data injected from bulk fetch. TODO: move to some kind of BFF shared cache state to avoid re-fetching.
-  permissionsData?: ResourcePermissionsState;
 }) => {
   const language = useLanguage();
   const dispatch = useAppDispatch();
@@ -121,7 +118,15 @@ const Dataset = ({
           <Title level={3} className="h-as-5 catalogue-card__title">
             {t(title)}
           </Title>
-          {dataset.study_status && <StatusBadge status={dataset.study_status} />}
+          <Flex align="center" gap={8} className="catalogue-card__corner">
+            {dataset.study_status && <StatusBadge status={dataset.study_status} />}
+            <DatasetLockIcon
+              project={parentProjectID}
+              dataset={identifier}
+              applyVia="link"
+              className="catalogue-card__lock"
+            />
+          </Flex>
         </Flex>
 
         {updatedStr && (
