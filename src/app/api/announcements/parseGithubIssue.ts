@@ -38,19 +38,42 @@ const readSections = (body: string): Map<string, string> => {
 };
 
 export const issueToAnnouncement = (issue: GithubIssue): Announcement | null => {
-  if (issue.pull_request || !trustedAuthors.has(issue.author_association)) return null;
+  const reject = (reason: string): null => {
+    console.warn(`Issue #${issue.number} is not a valid announcement: ${reason}`);
+    return null;
+  };
+
+  if (issue.pull_request) return reject('it is a pull request');
+  if (!trustedAuthors.has(issue.author_association)) {
+    return reject(`author association '${issue.author_association}' is not trusted`);
+  }
 
   const sections = readSections(issue.body ?? '');
   const type = sections.get(fields.type) ?? '';
   const enTitle = issue.title.replace(titlePrefix, '').trim();
   const enDescription = sections.get(fields.enDescription) ?? '';
-  if (!announcementTypes.has(type) || !enTitle || !enDescription) return null;
+  const frTitle = sections.get(fields.frTitle) ?? '';
+  const frDescription = sections.get(fields.frDescription) ?? '';
+
+  const missing = Object.entries({
+    'Title (EN)': enTitle,
+    [fields.type]: type,
+    [fields.enDescription]: enDescription,
+    [fields.frTitle]: frTitle,
+    [fields.frDescription]: frDescription,
+  })
+    .filter(([, value]) => !value)
+    .map(([label]) => label);
+  if (missing.length) console.warn(`Issue #${issue.number} is missing fields: ${missing.join(', ')}`);
+
+  if (!enTitle || !enDescription) return reject('English title and description are required');
+  if (!announcementTypes.has(type)) {
+    return reject(`'${type}' is not one of: ${[...announcementTypes].join(', ')}`);
+  }
 
   const translations: Announcement['translations'] = {
     en: { title: enTitle, description: enDescription },
   };
-  const frTitle = sections.get(fields.frTitle) ?? '';
-  const frDescription = sections.get(fields.frDescription) ?? '';
   if (frTitle && frDescription) translations.fr = { title: frTitle, description: frDescription };
 
   return {
