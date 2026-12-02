@@ -1,6 +1,6 @@
 import { BANNER_CACHE_TTL, BANNER_REPO } from '@/env.server';
 import type { AnnouncementResponse } from '@/types/announcements';
-import { fetchLatestAnnouncement } from './fetchGithubIssue';
+import { fetchLatestAnnouncement, type AnnouncementSource } from './fetchGithubIssue';
 
 const isHttpUrl = (value: string): boolean => {
   try {
@@ -11,31 +11,35 @@ const isHttpUrl = (value: string): boolean => {
   }
 };
 
-const configError = (): string | null => {
-  if (!isHttpUrl(BANNER_REPO)) return `BENTO_PUBLIC_BANNER_REPO is not a valid http(s) URL: '${BANNER_REPO}'`;
-  if (!Number.isInteger(BANNER_CACHE_TTL) || BANNER_CACHE_TTL < 0)
-    return 'BENTO_PUBLIC_BANNER_CACHE_TTL must be a non-negative integer';
+const disabled = (reason: string): null => {
+  console.warn(`Announcement banner disabled: ${reason}`);
   return null;
 };
 
-export async function GET() {
-  if (!BANNER_REPO) return Response.json(null satisfies AnnouncementResponse);
-
-  const error = configError();
-  if (error) {
-    console.error('Invalid announcement banner config:', error);
-    return Response.json({ error }, { status: 500 });
+const toSource = (): AnnouncementSource | null => {
+  if (!BANNER_REPO) return null;
+  if (!isHttpUrl(BANNER_REPO)) {
+    return disabled(`BENTO_PUBLIC_BANNER_REPO is not a valid http(s) URL: '${BANNER_REPO}'`);
   }
 
-  let body: AnnouncementResponse = null;
+  const revalidate = Number(BANNER_CACHE_TTL);
+  if (!Number.isInteger(revalidate) || revalidate < 0) {
+    return disabled(`BENTO_PUBLIC_BANNER_CACHE_TTL must be a non-negative integer: '${BANNER_CACHE_TTL}'`);
+  }
+
+  return { repoUrl: BANNER_REPO, revalidate };
+};
+
+const bannerSource = toSource();
+
+export async function GET() {
+  // Catching here so a bad config is logged once and never reaches GitHub.
+  if (!bannerSource) return Response.json(null satisfies AnnouncementResponse);
+
   try {
-    body = await fetchLatestAnnouncement({
-      repoUrl: BANNER_REPO,
-      revalidate: BANNER_CACHE_TTL,
-    });
+    return Response.json((await fetchLatestAnnouncement(bannerSource)) satisfies AnnouncementResponse);
   } catch (err) {
     console.error('Error fetching announcement', err);
+    return Response.json(null satisfies AnnouncementResponse);
   }
-
-  return Response.json(body, { headers: { 'Cache-Control': `public, max-age=${BANNER_CACHE_TTL}` } });
 }

@@ -3,13 +3,12 @@ import { issueToAnnouncement, type GithubIssue } from './parseGithubIssue';
 
 export interface AnnouncementSource {
   repoUrl: string;
-  label?: string;
-  revalidate?: number; // Seconds Next keeps the GitHub response in its data cache
+  revalidate: number; // Seconds Next keeps the GitHub response in its data cache
 }
 
-export const defaultLabel = 'announcement';
+const label = 'announcement';
 
-export const latestIssuesUrl = ({ repoUrl, label = defaultLabel }: AnnouncementSource) => {
+const latestIssuesUrl = (repoUrl: string) => {
   const query = new URLSearchParams({
     labels: label,
     state: 'open',
@@ -20,15 +19,29 @@ export const latestIssuesUrl = ({ repoUrl, label = defaultLabel }: AnnouncementS
   return `${encodeURI(repoUrl)}?${query}`;
 };
 
-export const fetchLatestAnnouncement = async (source: AnnouncementSource): Promise<Announcement | null> => {
-  const response = await fetch(latestIssuesUrl(source), {
-    headers: { Accept: 'application/vnd.github+json' },
-    next: { revalidate: source.revalidate },
-  });
-  if (response.status === 403 || response.status === 429) {
-    throw new Error('GitHub rate limit reached');
+const errorMessage = async (response: Response): Promise<string> => {
+  const text = await response.text();
+  try {
+    return (JSON.parse(text) as { message?: string }).message ?? text.slice(0, 200);
+  } catch {
+    return text.slice(0, 200);
   }
-  if (!response.ok) throw new Error(`GitHub responded ${response.status}`);
+};
+
+export const fetchLatestAnnouncement = async ({
+  repoUrl,
+  revalidate,
+}: AnnouncementSource): Promise<Announcement | null> => {
+  const response = await fetch(latestIssuesUrl(repoUrl), {
+    headers: { Accept: 'application/vnd.github+json' },
+    next: { revalidate },
+  });
+  if (!response.ok) {
+    const remaining = response.headers.get('x-ratelimit-remaining') ?? 'unknown';
+    throw new Error(
+      `GitHub responded ${response.status} (rate limit remaining: ${remaining}): ${await errorMessage(response)}`
+    );
+  }
 
   const issues = (await response.json()) as GithubIssue[];
   for (const issue of issues) {

@@ -12,7 +12,7 @@ export interface GithubIssue {
   pull_request?: unknown;
 }
 
-export const fields = {
+const fields = {
   type: 'Announcement type',
   enDescription: 'Description (EN)',
   frTitle: 'Title (FR)',
