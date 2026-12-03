@@ -60,11 +60,7 @@ const BentoBand = () => {
           </li>
         )}
         <li>
-          ©{' '}
-          <LinkItem href="https://computationalgenomics.ca" aria-label={t('footer.c3g')}>
-            C3G
-          </LinkItem>
-          , {new Date().getFullYear()}
+          © <LinkItem href="https://computationalgenomics.ca">C3G</LinkItem>, {new Date().getFullYear()}
         </li>
       </ul>
     </div>
