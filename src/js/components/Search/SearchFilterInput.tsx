@@ -29,6 +29,37 @@ const SearchFilterInputWrapper = ({ children }: { children: ReactNode }) => (
   </Space>
 );
 
+const FilterValueInput = ({
+  definition,
+  options,
+  value,
+  onChange,
+}: {
+  definition: Field;
+  options: { label: string; value: string }[];
+  value: FilterValue;
+  onChange: (v: string | string[] | null) => void;
+}) => {
+  const { hasPermission: hasQueryData } = useScopeQueryData();
+
+  const isMultiple = hasQueryData && options.length > 2;
+  const multipleValue = useMemo(
+    () => (isMultiple && value !== null && !Array.isArray(value) ? [value] : value),
+    [isMultiple, value]
+  );
+  const singleValue = Array.isArray(value) ? (value[0] ?? null) : value;
+
+  if (hasQueryData && definition.datatype === 'number') {
+    return <NumberRangeFilterInput definition={definition as NumberField} value={singleValue} onChange={onChange} />;
+  }
+
+  if (hasQueryData && definition.datatype === 'date') {
+    return <DateRangeFilterInput value={singleValue} onChange={onChange} />;
+  }
+
+  return <EnumFilterInput isMultiple={isMultiple} options={options} value={multipleValue} onChange={onChange} />;
+};
+
 const SearchFilterInput = ({
   field,
   value,
@@ -137,16 +168,6 @@ const SearchFilterInput = ({
     [field, onChange]
   );
 
-  const currentFieldDef = field ? fieldDefinitionMap[field] : undefined;
-  const isRangeField = hasQueryData && (currentFieldDef?.datatype === 'number' || currentFieldDef?.datatype === 'date');
-
-  const valueOptions = field ? fieldFilterOptions[field] : [];
-  const isMultiple = hasQueryData && valueOptions.length > 2;
-  const finalValue = useMemo(
-    () => (isMultiple && value !== null && !Array.isArray(value) ? [value] : value),
-    [isMultiple, value]
-  );
-
   return (
     <SearchFilterInputWrapper>
       <Flex gap={4} vertical>
@@ -179,23 +200,12 @@ const SearchFilterInput = ({
           </div>
         )}
       </Flex>
-      {!field ? null : isRangeField && currentFieldDef?.datatype === 'number' ? (
-        <NumberRangeFilterInput
-          definition={currentFieldDef as NumberField}
-          value={Array.isArray(value) ? (value[0] ?? null) : value}
+      {field && (
+        <FilterValueInput
+          definition={fieldDefinitionMap[field]}
+          options={fieldFilterOptions[field]}
+          value={value}
           onChange={onFilterValueChange}
-        />
-      ) : isRangeField && currentFieldDef?.datatype === 'date' ? (
-        <DateRangeFilterInput
-          value={Array.isArray(value) ? (value[0] ?? null) : value}
-          onChange={onFilterValueChange}
-        />
-      ) : (
-        <EnumFilterInput
-          isMultiple={isMultiple}
-          options={valueOptions}
-          onChange={onFilterValueChange}
-          value={finalValue}
         />
       )}
     </SearchFilterInputWrapper>
