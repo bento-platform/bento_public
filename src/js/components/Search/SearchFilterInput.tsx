@@ -179,7 +179,7 @@ const SearchFilterInput = ({
           </div>
         )}
       </Flex>
-      {isRangeField && currentFieldDef?.datatype === 'number' ? (
+      {!field ? null : isRangeField && currentFieldDef?.datatype === 'number' ? (
         <NumberRangeFilterInput
           definition={currentFieldDef as NumberField}
           value={Array.isArray(value) ? (value[0] ?? null) : value}
@@ -193,7 +193,6 @@ const SearchFilterInput = ({
       ) : (
         <EnumFilterInput
           isMultiple={isMultiple}
-          disabled={!field}
           options={valueOptions}
           onChange={onFilterValueChange}
           value={finalValue}
@@ -209,7 +208,6 @@ export const SearchFilterInputSkeleton = memo(() => (
       <Select className="flex-1" size="small" disabled={true} loading={true} />
       <Button icon={<CloseOutlined />} size="small" shape="circle" color="danger" variant="filled" disabled />
     </Flex>
-    <Select className="flex-1 w-full" disabled={true} />
   </SearchFilterInputWrapper>
 ));
 SearchFilterInputSkeleton.displayName = 'SearchFilterInputSkeleton';
