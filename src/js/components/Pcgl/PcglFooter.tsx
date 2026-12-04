@@ -3,8 +3,6 @@ import { useTranslationFn } from '@/hooks';
 import { ADMIN_URL, SHOW_ADMIN_LINK } from '@/config';
 import { FooterContainer, LinkItem } from '@pcgl-components/ui/footer';
 import BentoLogo from './assets/bento.svg';
-import GPLLogo from './assets/gplv3.svg';
-import C3GLogo from './assets/c3g.png';
 
 // TODO: missing data will be appended as it arrives.
 const footerItems = [
@@ -51,14 +49,9 @@ const BentoBand = () => {
         </LinkItem>
       </div>
       <ul className="links">
-        <li>
+        {/* <li>
           <LinkItem href="/public/terms.html">{t('footer.bento.terms_of_use')}</LinkItem>
-        </li>
-        <li>
-          <LinkItem href="https://computationalgenomics.ca" aria-label={t('footer.c3g')}>
-            C3G
-          </LinkItem>
-        </li>
+        </li> */}
         {SHOW_ADMIN_LINK && (
           <li>
             <LinkItem href={ADMIN_URL} aria-label={t('footer.admin_link_tooltip')}>
@@ -66,17 +59,10 @@ const BentoBand = () => {
             </LinkItem>
           </li>
         )}
+        <li>
+          © <LinkItem href="https://computationalgenomics.ca">C3G</LinkItem>, {new Date().getFullYear()}
+        </li>
       </ul>
-      <p className="legal">
-        <Image src={GPLLogo} className="gpl-logo" alt="" /> {t('footer.bento.licensed_under')}{' '}
-        <LinkItem href="https://github.com/bento-platform/bento_public/blob/main/LICENSE">LGPLv3</LinkItem>
-        {'. '}
-        {t('footer.bento.source_available')} <LinkItem href="https://github.com/bento-platform">Github</LinkItem>.
-      </p>
-      <p className="c3g">
-        <Image src={C3GLogo} className="c3g-logo" alt="" />
-        <span>© C3G, {new Date().getFullYear()}</span>
-      </p>
     </div>
   );
 };

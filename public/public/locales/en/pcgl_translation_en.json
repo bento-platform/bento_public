@@ -31,14 +31,13 @@
       "copyright": "©",
       "bento": "the Bento platform",
       "terms_of_use": "Terms of Use",
-      "licensed_under": "Bento is licensed under the",
-      "source_available": "The source code is available on",
       "admin_link": "Admin"
     },
     "meta": {
       "fundingTitle": "Acknowledgement of funding",
       "logoText": "Pan-Canadian Genome Library logo",
-      "cihrLogoText": "Canadian Institutes of Health Research logo",
+      "cihrLogoText": "Canadian Institutes of Health Research",
+      "cihrUrl": "https://cihr-irsc.gc.ca/e/193.html",
       "cihrSupport": "PCGL is supported by the Canadian Institutes of Health Research (CIHR)."
     },
     "section": {
