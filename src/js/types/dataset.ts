@@ -59,7 +59,7 @@ export type Role =
   | 'Data Custodian'
   | 'Data Producer'
   | 'Partner'
-  | 'Stakeholder'
+  | 'Interest Holder'
   | 'Community Representative'
   | 'Other';
 
