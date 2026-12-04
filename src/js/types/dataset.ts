@@ -273,7 +273,7 @@ export interface Dataset {
   /** Ontology resources needed to resolve CURIEs in keywords and clinical/phenotypic data. */
   resources?: VersionedOntologyResource[] | null;
 
-  stakeholders?: PersonOrOrganization[] | null;
+  interest_holders?: PersonOrOrganization[] | null;
   /** Funding sources; may also be a free-text string describing the funding. */
   funding_sources?: (FundingSource | Link)[] | string | null;
 
