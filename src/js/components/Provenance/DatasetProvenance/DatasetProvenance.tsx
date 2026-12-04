@@ -42,7 +42,7 @@ const useProvenanceEntries = (dataset: Dataset | null | undefined, scope?: Disco
   if (!dataset) return [];
 
   const links = dataset.links ?? [];
-  const interest_holders = dataset.interest_holders ?? [];
+  const interestHolders = dataset.interest_holders ?? [];
   const publications = dataset.publications ?? [];
   const fundingSources = Array.isArray(dataset.funding_sources) ? dataset.funding_sources : [];
   const criteria = dataset.participant_criteria ?? [];
@@ -50,7 +50,7 @@ const useProvenanceEntries = (dataset: Dataset | null | undefined, scope?: Disco
 
   const hasLinks = links.length > 0;
   const hasContact = !!dataset.primary_contact;
-  const hasInterestHolders = interest_holders.length > 0;
+  const hasInterestHolders = interestHolders.length > 0;
   const hasPubs = publications.length > 0;
   const hasFunding = fundingSources.length > 0 || typeof dataset.funding_sources === 'string';
   const hasAccess = !!(dataset.license || dataset.privacy) || canApplyForDatasetAccess;
@@ -131,10 +131,10 @@ const useProvenanceEntries = (dataset: Dataset | null | undefined, scope?: Disco
           {
             id: 'interest_holders' as SectionId,
             icon: <TeamOutlined aria-hidden />,
-            count: interest_holders.length,
+            count: interestHolders.length,
             children: (
               <div className="pm-pgrid">
-                {interest_holders.map((s) => (
+                {interestHolders.map((s) => (
                   <PersonCard key={s.name} person={s} />
                 ))}
               </div>
