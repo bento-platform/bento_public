@@ -25,7 +25,7 @@ import InteractableText from '@Util/InteractableText';
 import DatasetDescription from '@/components/Provenance/DatasetProvenance/DatasetDescription';
 import { PersonCard } from '@/components/Provenance/DatasetProvenance/bits';
 import DatasetApplyForAccessButton from '@Util/DatasetApplyForAccessButton';
-import DatasetGetManifestButton from '@Util/DatasetGetManifestButton';
+import DatasetGetStudyDataButton from '@Util/DatasetGetStudyDataButton';
 
 type RecordRow = { icon: ReactNode; label: string; value: ReactNode };
 
@@ -34,7 +34,7 @@ const ExploreDatasetHero = ({ dataset }: { dataset: Dataset }) => {
   const navigateToSameScopeUrl = useNavigateToSameScopeUrl();
   const { isSoleDataset } = useSelectedScope();
 
-  // In PCGL mode (always a dataset scope here), hasAccess means download:metadata, i.e. the user can get the manifest.
+  // In PCGL mode (always a dataset scope here), hasAccess means download:metadata, i.e. the user can get the study data.
   const { hasAccess, hasAttempted } = useDatasetAccess();
   const canApplyForAccess = !!APPLY_FOR_ACCESS_URL && hasAttempted && !hasAccess;
 
@@ -155,12 +155,12 @@ const ExploreDatasetHero = ({ dataset }: { dataset: Dataset }) => {
           >
             {t('About')}
           </Button>
-          {/* Mutually exclusive: apply when the user lacks access, otherwise (PCGL) offer the manifest.
+          {/* Mutually exclusive: apply when the user lacks access, otherwise (PCGL) offer the study data.
               No experiment_result count check: counts are censored for anonymous-level (PCGL-only) users. */}
           {canApplyForAccess ? (
             <DatasetApplyForAccessButton type="primary" />
           ) : (
-            PCGL_MODE && hasAccess && <DatasetGetManifestButton />
+            PCGL_MODE && hasAccess && <DatasetGetStudyDataButton />
           )}
         </Flex>
       </section>

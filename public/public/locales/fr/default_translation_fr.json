@@ -286,7 +286,14 @@
   "dataset": {
     "expand": "plus",
     "apply_for_access": "Demande d'accès",
-    "get_manifest": "Obtenir le manifeste des fichiers",
+    "study_data": {
+      "button": "Obtenir les données de l'étude",
+      "manifest": "Manifeste des fichiers (TSV)",
+      "zip": "Données de l'étude (ZIP)",
+      "xlsx": "Données de l'étude (XLSX)",
+      "not_available": "Ce fichier n'est pas disponible pour ce(tte) $t(entities.dataset_one, lowercase).",
+      "error": "Impossible de télécharger les données de l'étude."
+    },
     "locked": "Les données individuelles sont restreintes pour ce(tte) $t(entities.dataset_one, lowercase)",
     "locked_apply_below": "$t(dataset.locked). Vous pouvez demander l'accès en cliquant sur le bouton ci-dessous.",
     "locked_sentence": "$t(dataset.locked).",
