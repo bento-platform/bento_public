@@ -80,6 +80,11 @@ export async function GET(
     throw err;
   }
 
-  const url = await getSignedUrl(s3, new GetObjectCommand(object), { expiresIn: URL_LIFETIME_SECONDS });
+  // As an attachment, the browser saves the file instead of leaving the page to show it.
+  const download = new GetObjectCommand({
+    ...object,
+    ResponseContentDisposition: `attachment; filename="${studyId}.${format}"`,
+  });
+  const url = await getSignedUrl(s3, download, { expiresIn: URL_LIFETIME_SECONDS });
   return new Response(null, { status: 302, headers: { ...NO_STORE, Location: url } });
 }
