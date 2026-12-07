@@ -33,6 +33,15 @@ export const OPENID_CONFIG_URL = env('OPENID_CONFIG_URL') ?? '';
 // Session cookie encryption key. Left undefined when unset, so next-auth reports the missing secret itself.
 export const AUTH_SECRET = env('AUTH_SECRET');
 
+// S3-compatible object storage, for study data downloads
+export const S3_ENDPOINT = url('S3_ENDPOINT');
+export const S3_BUCKET = env('S3_BUCKET') ?? '';
+// Object storage credentials. Never expose to the browser.
+export const S3_ACCESS_KEY_ID = env('S3_ACCESS_KEY_ID') ?? '';
+export const S3_SECRET_ACCESS_KEY = env('S3_SECRET_ACCESS_KEY') ?? '';
+// Key prefix for the combined submission snapshots. Not slash-normalized: the trailing slash is part of the prefix.
+export const S3_COMBINED_PREFIX = env('S3_COMBINED_PREFIX') ?? '';
+
 // Browser config, served as JSON by /public/config.json, fetched before the app loads and read in @/config.
 // Everything here is public: never add a secret.
 export const PUBLIC_CONFIG: PublicConfig = {
