@@ -4,12 +4,11 @@ import {
   makeProjectDatasetDataTypeResource,
   makeProjectDatasetResource,
   makeProjectResource,
-  makeResourceKey,
 } from 'bento-auth-js';
 import type { NextRequest } from 'next/server';
 import { AUTHZ_URL, KATSU_URL, PUBLIC_CONFIG } from '@/env.server';
 import type { ProjectsResponse, ProjectsWithPermissionsResponse } from '@/types/metadata';
-import { makeUpstreamHeaders } from '@/utils/upstream';
+import { fetchPermissions, makeUpstreamHeaders } from '@/utils/upstream';
 
 /**
  * Every resource the frontend checks permissions on for the given projects (see useDatasetAccess, useIsDatasetLocked
@@ -32,19 +31,6 @@ const permissionResources = (projects: ProjectsResponse['results']): Resource[] 
 
 // The response depends on the user's session, so shared caches must never store it.
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
-
-const fetchPermissions = async (resources: Resource[], upstreamHeaders: Headers): Promise<Record<string, string[]>> => {
-  const headers = new Headers(upstreamHeaders);
-  headers.set('Content-Type', 'application/json');
-  const res = await fetch(`${AUTHZ_URL}/policy/permissions`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ resources }),
-  });
-  if (!res.ok) throw new Error(`Authorization service responded with ${res.status}`);
-  const { result } = (await res.json()) as { result: string[][] };
-  return Object.fromEntries(resources.map((r, i) => [makeResourceKey(r), result?.[i] ?? []]));
-};
 
 /**
  * Lists projects from Katsu along with the user's permissions on them, as a flat map keyed by makeResourceKey.
