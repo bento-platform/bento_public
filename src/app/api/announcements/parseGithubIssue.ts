@@ -19,7 +19,7 @@ const fields = {
   frDescription: 'Description (FR)',
 } as const;
 
-const trustedAuthors = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+const trustedAuthors = new Set(['OWNER', 'COLLABORATOR']);
 
 const announcementTypes = new Set<string>(['success', 'info', 'warning', 'error']);
 
@@ -37,6 +37,10 @@ const readSections = (body: string): Map<string, string> => {
   return sections;
 };
 
+/**
+ * Parses issues created from the PCGL banner issue form; `fields` and `titlePrefix` must match its labels and title.
+ * @see https://github.com/Pan-Canadian-Genome-Library/pcgl-common-react-components/blob/main/.github/ISSUE_TEMPLATE/banner.yml
+ */
 export const issueToAnnouncement = (issue: GithubIssue): Announcement | null => {
   const reject = (reason: string): null => {
     console.warn(`Issue #${issue.number} is not a valid announcement: ${reason}`);

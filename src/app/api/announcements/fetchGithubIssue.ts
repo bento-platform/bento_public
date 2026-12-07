@@ -4,6 +4,7 @@ import { issueToAnnouncement, type GithubIssue } from './parseGithubIssue';
 export interface AnnouncementSource {
   repoUrl: string;
   revalidate: number; // Seconds Next keeps the GitHub response in its data cache
+  token: string;
 }
 
 const label = 'announcement';
@@ -31,9 +32,13 @@ const errorMessage = async (response: Response): Promise<string> => {
 export const fetchLatestAnnouncement = async ({
   repoUrl,
   revalidate,
+  token,
 }: AnnouncementSource): Promise<Announcement | null> => {
   const response = await fetch(latestIssuesUrl(repoUrl), {
-    headers: { Accept: 'application/vnd.github+json' },
+    headers: {
+      Accept: 'application/vnd.github+json',
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
     next: { revalidate },
   });
   if (!response.ok) {
