@@ -56,6 +56,7 @@ export async function GET(
     return error('Bad request', 400);
   }
 
+  // TODO: move this check to central validation during the env var validation PR.
   if (!KATSU_URL || !AUTHZ_URL || !S3_ENDPOINT || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
     console.error('KATSU_URL, BENTO_AUTHZ_SERVICE_URL and the S3_* variables must be set to download study data');
     return error('Study downloads are not configured', 500);
