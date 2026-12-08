@@ -1,6 +1,6 @@
 import { GetObjectCommand, HeadObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { downloadMetadata, makeProjectDatasetDataTypeResource, makeResourceKey } from 'bento-auth-js';
+import { downloadMetadata, makeProjectDatasetDataTypeResource } from 'bento-auth-js';
 import type { NextRequest } from 'next/server';
 import {
   AUTHZ_URL,
@@ -13,7 +13,7 @@ import {
   S3_SECRET_ACCESS_KEY,
 } from '@/env.server';
 import { s3 } from '@/s3.server';
-import { fetchPermissions, makeUpstreamHeaders } from '@/utils/upstream';
+import { evaluatePermission, makeUpstreamHeaders } from '@/utils/upstream';
 
 const FORMATS = ['zip', 'xlsx'];
 const ID_PATTERN = /^[\w.-]+$/;
@@ -41,8 +41,7 @@ const isStudyInProject = async (projectId: string, studyId: string, headers: Hea
  */
 const canDownload = async (project: string, studyId: string, headers: Headers): Promise<boolean> => {
   const resource = makeProjectDatasetDataTypeResource(project, studyId, 'experiment');
-  const permissions = await fetchPermissions([resource], headers);
-  return permissions[makeResourceKey(resource)].includes(downloadMetadata);
+  return evaluatePermission(resource, downloadMetadata, headers);
 };
 
 /** PCGL only: redirects to a short-lived URL for a study's combined submission snapshot in object storage. */
