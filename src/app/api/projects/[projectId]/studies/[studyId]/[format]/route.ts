@@ -13,7 +13,6 @@ import {
   S3_SECRET_ACCESS_KEY,
 } from '@/env.server';
 import { s3 } from '@/s3.server';
-import type { ProjectsResponse } from '@/types/metadata';
 import { fetchPermissions, makeUpstreamHeaders } from '@/utils/upstream';
 
 const FORMATS = ['zip', 'xlsx'];
@@ -29,10 +28,11 @@ const error = (message: string, status: number) => Response.json({ message }, { 
  * the study ID: without this, access to one project would allow downloading another project's study.
  */
 const isStudyInProject = async (projectId: string, studyId: string, headers: Headers): Promise<boolean> => {
-  const res = await fetch(`${KATSU_URL}/api/projects`, { headers });
+  // Katsu filters the dataset by project_id, and ignores an empty one: ID_PATTERN makes sure that it is not empty.
+  const res = await fetch(`${KATSU_URL}/api/datasets/${studyId}?project_id=${projectId}`, { headers });
+  if (res.status === 404) return false;
   if (!res.ok) throw new Error(`Katsu responded with ${res.status}`);
-  const { results } = (await res.json()) as ProjectsResponse;
-  return results.some((p) => p.identifier === projectId && p.datasets.some((d) => d.identifier === studyId));
+  return true;
 };
 
 /**
