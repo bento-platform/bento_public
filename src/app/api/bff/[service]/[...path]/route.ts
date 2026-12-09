@@ -46,6 +46,7 @@ async function proxy(
   ctx: { params: Promise<{ service: string; path: string[] }> }
 ): Promise<Response> {
   const { service } = await ctx.params;
+  // TODO: move this check to central validation during the env var validation PR.
   if (!UPSTREAM_URL) return jsonError(500, 'Proxy upstream is not configured');
   if (!isBffService(service)) return jsonError(404, 'Unknown service');
 

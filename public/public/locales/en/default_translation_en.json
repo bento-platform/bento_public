@@ -664,7 +664,19 @@
   "dataset": {
     "expand": "more",
     "apply_for_access": "Apply For Access",
-    "get_manifest": "Get File Manifest",
+    "study_data": {
+      "group_downloads": "Downloads",
+      "group_downloads_info": "DRAFT: This is the study data submitted to PCGL, as a ZIP or XLSX file.",
+      "group_manifest_info": "DRAFT: Use this manifest to get the genomic files submitted to the platform with the Score CLI.",
+      "more_info": "More information",
+      "group_manifest": "Manifest",
+      "button": "Get Study Data",
+      "manifest": "File manifest (TSV)",
+      "zip": "Study data (ZIP)",
+      "xlsx": "Study data (XLSX)",
+      "not_available": "This file is not available for this $t(entities.dataset_one, lowercase).",
+      "error": "Could not download the study data."
+    },
     "locked": "Record-level data is restricted for this $t(entities.dataset_one, lowercase)",
     "locked_apply_below": "$t(dataset.locked). You can apply for access by clicking the button below.",
     "locked_sentence": "$t(dataset.locked).",
