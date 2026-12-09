@@ -9,6 +9,7 @@
     "start": "next start -p ${BENTO_PUBLIC_PORT:-5000}",
     "lint": "eslint src",
     "lint-fix": "eslint --fix src",
+    "typecheck": "next typegen && tsc --noEmit",
     "prettier": "prettier --write src",
     "postinstall": "test -f node_modules/bento-auth-js/dist/index.js || npm run build --prefix node_modules/bento-auth-js",
     "test:e2e": "playwright test",
