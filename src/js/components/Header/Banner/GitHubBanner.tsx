@@ -1,5 +1,5 @@
 import { Suspense, use } from 'react';
-import { Alert, Skeleton, Typography } from 'antd';
+import { Alert, Typography } from 'antd';
 import { announcementsUrl } from '@/constants/configConstants';
 import { type AnnouncementResponse } from '@/types/announcements';
 import { useLanguage } from '@/hooks';
@@ -32,7 +32,7 @@ const AnnouncementAlert = () => {
 
 export const AnnouncementBanner = () => (
   <div id="site-banner">
-    <Suspense fallback={<Skeleton active avatar paragraph={{ rows: 1 }} title={false} />}>
+    <Suspense fallback={null}>
       <AnnouncementAlert />
     </Suspense>
   </div>

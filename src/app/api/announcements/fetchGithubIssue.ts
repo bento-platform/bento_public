@@ -8,6 +8,9 @@ export interface AnnouncementSource {
 }
 
 const label = 'announcement';
+const apiVersion = '2026-03-10';
+const versionLogTag = '[github-api-version]';
+let deprecationWarned = false;
 
 const latestIssuesUrl = (repoUrl: string) => {
   const query = new URLSearchParams({
@@ -23,10 +26,23 @@ const latestIssuesUrl = (repoUrl: string) => {
 const errorMessage = async (response: Response): Promise<string> => {
   const text = await response.text();
   try {
-    return (JSON.parse(text) as { message?: string }).message ?? text.slice(0, 200);
+    const { message, errors } = JSON.parse(text) as { message?: string; errors?: unknown };
+    if (!message) return text.slice(0, 200);
+    if (errors === undefined) return message;
+    return `${message}: ${typeof errors === 'string' ? errors : JSON.stringify(errors)}`;
   } catch {
     return text.slice(0, 200);
   }
+};
+
+const warnIfDeprecated = (response: Response) => {
+  const deprecation = response.headers.get('deprecation');
+  if (!deprecation || deprecationWarned) return;
+  deprecationWarned = true;
+  const sunset = response.headers.get('sunset') ?? 'unknown';
+  console.warn(
+    `${versionLogTag} API version ${apiVersion} will be closing down, ${deprecation}, and will be gone, ${sunset}`
+  );
 };
 
 export const fetchLatestAnnouncement = async ({
@@ -36,16 +52,18 @@ export const fetchLatestAnnouncement = async ({
 }: AnnouncementSource): Promise<Announcement | null> => {
   const response = await fetch(latestIssuesUrl(repoUrl), {
     headers: {
+      'X-GitHub-Api-Version': apiVersion,
       Accept: 'application/vnd.github+json',
       ...(token && { Authorization: `Bearer ${token}` }),
     },
     next: { revalidate },
   });
+  warnIfDeprecated(response);
   if (!response.ok) {
     const remaining = response.headers.get('x-ratelimit-remaining') ?? 'unknown';
-    throw new Error(
-      `GitHub responded ${response.status} (rate limit remaining: ${remaining}): ${await errorMessage(response)}`
-    );
+    const detail = await errorMessage(response);
+    const tag = response.status === 400 && detail.includes('X-GitHub-API-Version') ? `${versionLogTag} ` : '';
+    throw new Error(`${tag}GitHub responded ${response.status} (rate limit remaining: ${remaining}): ${detail}`);
   }
 
   const issues = (await response.json()) as GithubIssue[];
