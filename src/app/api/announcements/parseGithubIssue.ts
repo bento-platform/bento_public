@@ -40,10 +40,12 @@ const readSections = (body: string): Map<string, string> => {
  * @see https://github.com/Pan-Canadian-Genome-Library/pcgl-common-react-components/blob/main/.github/ISSUE_TEMPLATE/banner.yml
  */
 export const issueToAnnouncement = (issue: GithubIssue): Announcement | null => {
-  if (issue.pull_request) {
-    console.warn(`Issue #${issue.number} it is a pull request`);
+  const reject = (reason: string): null => {
+    console.warn(`Issue #${issue.number} is not a valid announcement: ${reason}`);
     return null;
-  }
+  };
+
+  if (issue.pull_request) return reject('it is a pull request');
 
   const sections = readSections(issue.body ?? '');
   const type = sections.get(fields.type) ?? '';
