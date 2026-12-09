@@ -665,6 +665,11 @@
     "expand": "more",
     "apply_for_access": "Apply For Access",
     "study_data": {
+      "group_downloads": "Downloads",
+      "group_downloads_info": "DRAFT: This is the study data submitted to PCGL, as a ZIP or XLSX file.",
+      "group_manifest_info": "DRAFT: Use this manifest to get the genomic files submitted to the platform with the Score CLI.",
+      "more_info": "More information",
+      "group_manifest": "Manifest",
       "button": "Get Study Data",
       "manifest": "File manifest (TSV)",
       "zip": "Study data (ZIP)",
