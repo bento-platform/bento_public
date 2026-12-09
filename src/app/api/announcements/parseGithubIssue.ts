@@ -19,8 +19,6 @@ const fields = {
   frDescription: 'Description (FR)',
 } as const;
 
-const trustedAuthors = new Set(['OWNER', 'COLLABORATOR']);
-
 const announcementTypes = new Set<string>(['success', 'info', 'warning', 'error']);
 
 const titlePrefix = /^\[Announcement\]:\s*/i;
@@ -42,14 +40,9 @@ const readSections = (body: string): Map<string, string> => {
  * @see https://github.com/Pan-Canadian-Genome-Library/pcgl-common-react-components/blob/main/.github/ISSUE_TEMPLATE/banner.yml
  */
 export const issueToAnnouncement = (issue: GithubIssue): Announcement | null => {
-  const reject = (reason: string): null => {
-    console.warn(`Issue #${issue.number} is not a valid announcement: ${reason}`);
+  if (issue.pull_request) {
+    console.warn(`Issue #${issue.number} it is a pull request`);
     return null;
-  };
-
-  if (issue.pull_request) return reject('it is a pull request');
-  if (!trustedAuthors.has(issue.author_association)) {
-    return reject(`author association '${issue.author_association}' is not trusted`);
   }
 
   const sections = readSections(issue.body ?? '');
