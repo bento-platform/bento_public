@@ -4,7 +4,7 @@ export type SectionId =
   | 'summary'
   | 'links'
   | 'primary_contact'
-  | 'stakeholders'
+  | 'interest_holders'
   | 'publications'
   | 'funding'
   | 'access'

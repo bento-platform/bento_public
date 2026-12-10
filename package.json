@@ -9,6 +9,7 @@
     "start": "next start -p ${BENTO_PUBLIC_PORT:-5000}",
     "lint": "eslint src",
     "lint-fix": "eslint --fix src",
+    "typecheck": "next typegen && tsc --noEmit",
     "prettier": "prettier --write src",
     "postinstall": "test -f node_modules/bento-auth-js/dist/index.js || npm run build --prefix node_modules/bento-auth-js",
     "test:e2e": "playwright test",
@@ -19,7 +20,7 @@
   "license": "LGPL-3.0-only",
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
-    "@pcgl-components/ui": "https://github.com/Pan-Canadian-Genome-Library/pcgl-common-react-components/releases/download/v0.1.0/repo-ui-0.1.0.tgz",
+    "@pcgl-components/ui": "https://github.com/Pan-Canadian-Genome-Library/pcgl-common-react-components/releases/download/%40repo/ui%400.4.0/repo-ui-0.4.0.tgz",
     "@reduxjs/toolkit": "^2.12.0",
     "@types/geojson": "^7946.0.16",
     "antd": "^6.6.4",
