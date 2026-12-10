@@ -9,6 +9,9 @@
   --banner-height-shown: 94px;
   --banner-height: 0px;
   --top-offset: calc(var(--header-height) + var(--banner-height));
+  /* sync with antd Alert's leave motion (motionDurationSlow, motionEaseInOutCirc) */
+  --banner-motion-duration: 0.3s;
+  --banner-motion-easing: cubic-bezier(0.78, 0.14, 0.15, 0.86);
 
   --sidebar-width-full: 380px;
   --sidebar-width-collapsed: 64px;
@@ -436,6 +439,16 @@ body {
   --sidebar-width: var(--sidebar-width-collapsed);
 }
 
+@property --banner-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root {
+  transition: --banner-height var(--banner-motion-duration) var(--banner-motion-easing);
+}
+
 :root:has(#site-banner .ant-alert[data-show="true"]) {
   --banner-height: var(--banner-height-shown);
 }
@@ -446,6 +459,19 @@ body {
   left: 0;
   width: 100%;
   z-index: 101;
+
+  & .ant-alert {
+    animation: banner-slide-in var(--banner-motion-duration) var(--banner-motion-easing);
+  }
+}
+
+@keyframes banner-slide-in {
+  from { transform: translateY(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
+  #site-banner .ant-alert { animation: none; }
 }
 
 #site-header {

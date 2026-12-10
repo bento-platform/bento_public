@@ -13,7 +13,7 @@ import { useTranslationFn } from '@/hooks';
 import { BrandLogo } from './BrandLogo';
 import { HeaderAuth } from './HeaderAuth';
 import { LanguageControl } from './Translate';
-import { AnnouncementBanner } from './Banner/GitHubBanner';
+import { AnnouncementBanner } from './Banner/AnnouncementBanner';
 
 const { Header } = Layout;
 
