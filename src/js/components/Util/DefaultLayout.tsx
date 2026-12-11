@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { Alert, FloatButton, Grid, Layout } from 'antd';
@@ -22,6 +22,11 @@ const { useBreakpoint } = Grid;
 const DefaultLayout = () => {
   const location = useLocation();
   const page = getCurrentPage(location);
+
+  const contentLayoutRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    contentLayoutRef.current?.scrollTo(0, 0);
+  }, [location.pathname]);
 
   const catalogueMode = useIsInCatalogueMode();
   const { scopeSet, scope } = useSelectedScope();
@@ -50,7 +55,7 @@ const DefaultLayout = () => {
       })}
     >
       <SiteHeader />
-      <Layout id="content-layout">
+      <Layout id="content-layout" ref={contentLayoutRef}>
         {!isCatalogue && !scopeHeaderHidden && (
           <ScopeHeader
             showSidebarToggle={showSidebarToggle}
@@ -84,7 +89,7 @@ const DefaultLayout = () => {
           {PCGL_MODE ? <PcglFooter /> : <SiteFooter />}
           {/* Explore has its own way of rendering a back-to-top button, so we only render this if we're not on the explore page: */}
           {page !== BentoRoute.Explore ? (
-            <FloatButton.BackTop className="float-btn-pos" target={() => document.getElementById('content-layout')!} />
+            <FloatButton.BackTop className="float-btn-pos" target={() => contentLayoutRef.current!} />
           ) : null}
         </Layout>
       </Layout>
