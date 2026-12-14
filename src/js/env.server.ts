@@ -24,8 +24,8 @@ const requiredUrl = isBuild ? optionalUrl : z.url({ protocol: /^https?$/, error:
 const requiredString = isBuild ? z.string().optional() : z.string({ error: missing });
 const bool = (defaultValue: boolean) =>
   z.stringbool({ truthy: ['true', 't', '1', 'yes'], falsy: ['false', 'f', '0', 'no'] }).default(defaultValue);
-const wholeNumber = (defaultValue: string) =>
-  z.string().regex(/^\d+$/, 'Expected a whole number, e.g. 32').default(defaultValue);
+const wholeNumber = (defaultValue: number) =>
+  z.string().regex(/^\d+$/, 'Expected a whole number, e.g. 32').transform(Number).default(defaultValue);
 
 const schema = z.object({
   // Service URLs
@@ -49,7 +49,7 @@ const schema = z.object({
   BENTO_PUBLIC_CLIENT_NAME: z.string().optional(),
   BENTO_PUBLIC_TRANSLATED: bool(false),
   BENTO_PUBLIC_TRANSLATED_LOGO: bool(false),
-  BENTO_PUBLIC_LOGO_HEIGHT: wholeNumber('32'),
+  BENTO_PUBLIC_LOGO_HEIGHT: wholeNumber(32),
   BENTO_PUBLIC_SHOW_LOGO: bool(true),
   BENTO_PUBLIC_SHOW_HEADER_TITLE: bool(true),
   BENTO_PUBLIC_SHOW_ADMIN_LINK: bool(false),
@@ -67,7 +67,7 @@ const schema = z.object({
   BENTO_BEACON_NETWORK_ENABLED: bool(false),
 
   // Authentication
-  BENTO_PUBLIC_SESSION_REFETCH_INTERVAL_SECONDS: wholeNumber('120'),
+  BENTO_PUBLIC_SESSION_REFETCH_INTERVAL_SECONDS: wholeNumber(120),
 });
 
 // An empty value counts as unset.
