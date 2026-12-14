@@ -18,9 +18,14 @@ Environment variables are read on the server and served to the client as JSON fr
 page fetches before loading the app. A new variable must be registered in:
 
 1. [`./src/js/types/publicConfig.ts`](./src/js/types/publicConfig.ts): adding a key to the `PublicConfig` type.
-2. [`./src/js/env.server.ts`](./src/js/env.server.ts): mapping the environment variable to that key in
-   `PUBLIC_CONFIG`, including parsing and defaults.
+2. [`./src/js/env.server.ts`](./src/js/env.server.ts): adding the environment variable to the zod `schema`, with its
+   format and default, and mapping it to that key in `PUBLIC_CONFIG`.
 3. [`./src/js/config.ts`](./src/js/config.ts): exporting it as a constant for the rest of the app.
+
+The server checks its environment when it starts (see [`./src/instrumentation.ts`](./src/instrumentation.ts)). If
+a value is malformed, or one of these is missing, the server logs each problem and exits:
+`BENTO_PUBLIC_URL`, `KATSU_URL`, `BENTO_AUTHZ_SERVICE_URL`, `CLIENT_ID`, `CLIENT_SECRET`, `OPENID_CONFIG_URL`,
+`AUTH_SECRET`. `next build` does not need these values.
 
 ### Translations in dev mode
 Add your English to French translations in
