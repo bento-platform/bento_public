@@ -42,6 +42,13 @@ export const S3_SECRET_ACCESS_KEY = env('S3_SECRET_ACCESS_KEY') ?? '';
 // Key prefix for the combined submission snapshots. Not slash-normalized: the trailing slash is part of the prefix.
 export const S3_COMBINED_PREFIX = env('S3_COMBINED_PREFIX') ?? '';
 
+// GitHub API issues URL for announcement, e.g. 'https://api.github.com/repos/owner/repo/issues'; '' when unset.
+export const BANNER_FEED_SOURCE = url('BENTO_PUBLIC_BANNER_FEED_SOURCE');
+// Seconds the GitHub response stays in Next's data cache; validated in api/announcements/route.ts.
+export const BANNER_CACHE_TTL = env('BENTO_PUBLIC_BANNER_CACHE_TTL') ?? '3600';
+// GitHub token for the banner feed; Never expose to the browser.
+export const BANNER_FEED_TOKEN = env('BENTO_PUBLIC_BANNER_FEED_TOKEN') ?? '';
+
 // Browser config, served as JSON by /public/config.json, fetched before the app loads and read in @/config.
 // Everything here is public: never add a secret.
 export const PUBLIC_CONFIG: PublicConfig = {

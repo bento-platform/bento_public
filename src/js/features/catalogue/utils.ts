@@ -45,12 +45,12 @@ export function getStatusVariant(status: string | undefined | null, t: Namespace
 /** Roles that mark someone as a study lead; matched on the canonical English literal, translated only at render. */
 const LEAD_ROLES: readonly Role[] = ['Principal Investigator', 'Project Lead'];
 
-/** Collects leads from the primary contact then stakeholders, skipping entries with a repeated type and name. */
+/** Collects leads from the primary contact then interest holders, skipping entries with a repeated type and name. */
 export const getLeads = ({
   primary_contact: primaryContact,
-  stakeholders,
-}: Pick<Dataset, 'primary_contact' | 'stakeholders'>): PersonOrOrganization[] => {
-  const candidates = [...(primaryContact ? [primaryContact] : []), ...(stakeholders ?? [])];
+  interest_holders,
+}: Pick<Dataset, 'primary_contact' | 'interest_holders'>): PersonOrOrganization[] => {
+  const candidates = [...(primaryContact ? [primaryContact] : []), ...(interest_holders ?? [])];
   const leads: PersonOrOrganization[] = [];
   for (const c of candidates) {
     if (!c.roles.some((r) => LEAD_ROLES.includes(r))) continue;

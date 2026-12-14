@@ -13,3 +13,5 @@ jobs:
         run: npm install
       - name: Run eslint + prettier plugin
         run: npm run lint
+      - name: Run typecheck
+        run: npm run typecheck
