@@ -68,6 +68,11 @@ const schema = z.object({
 
   // Authentication
   BENTO_PUBLIC_SESSION_REFETCH_INTERVAL_SECONDS: wholeNumber(120),
+
+  // Announcement banner
+  BENTO_PUBLIC_BANNER_FEED_SOURCE: optionalUrl,
+  BENTO_PUBLIC_BANNER_CACHE_TTL: wholeNumber(3600),
+  BENTO_PUBLIC_BANNER_FEED_TOKEN: z.string().optional(),
 });
 
 // An empty value counts as unset.
@@ -100,11 +105,11 @@ export const OPENID_CONFIG_URL = env.OPENID_CONFIG_URL ?? '';
 export const AUTH_SECRET = env.AUTH_SECRET;
 
 // GitHub API issues URL for announcement, e.g. 'https://api.github.com/repos/owner/repo/issues'; '' when unset.
-export const BANNER_FEED_SOURCE = url('BENTO_PUBLIC_BANNER_FEED_SOURCE');
-// Seconds the GitHub response stays in Next's data cache; validated in api/announcements/route.ts.
-export const BANNER_CACHE_TTL = env('BENTO_PUBLIC_BANNER_CACHE_TTL') ?? '3600';
+export const BANNER_FEED_SOURCE = url(env.BENTO_PUBLIC_BANNER_FEED_SOURCE);
+// Seconds the GitHub response stays in Next's data cache.
+export const BANNER_CACHE_TTL = env.BENTO_PUBLIC_BANNER_CACHE_TTL;
 // GitHub token for the banner feed; Never expose to the browser.
-export const BANNER_FEED_TOKEN = env('BENTO_PUBLIC_BANNER_FEED_TOKEN') ?? '';
+export const BANNER_FEED_TOKEN = env.BENTO_PUBLIC_BANNER_FEED_TOKEN ?? '';
 
 // Browser config, served as JSON by /public/config.json, fetched before the app loads and read in @/config.
 // Everything here is public: never add a secret.

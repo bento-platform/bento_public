@@ -8,15 +8,7 @@ const toSource = (): AnnouncementSource | null => {
     return null;
   }
 
-  const revalidate = Number(BANNER_CACHE_TTL);
-  if (!Number.isInteger(revalidate) || revalidate < 0) {
-    console.warn(
-      `Announcement banner off: BENTO_PUBLIC_BANNER_CACHE_TTL must be a non-negative integer, got '${BANNER_CACHE_TTL}'`
-    );
-    return null;
-  }
-
-  return { repoUrl: BANNER_FEED_SOURCE, revalidate, token: BANNER_FEED_TOKEN };
+  return { repoUrl: BANNER_FEED_SOURCE, revalidate: BANNER_CACHE_TTL, token: BANNER_FEED_TOKEN };
 };
 
 const bannerSource = toSource();
