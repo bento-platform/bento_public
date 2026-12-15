@@ -6,7 +6,7 @@ export interface PublicConfig {
   // Display flags
   TRANSLATED: boolean; // Whether to show a language toggle
   TRANSLATED_LOGO: boolean; // Whether a translated version of the header logo is available/relevant
-  LOGO_HEIGHT: string; // String representation of a logo height in pixels as an integer with no suffix: e.g., '32'
+  LOGO_HEIGHT: number; // Logo height in pixels: e.g., 32
   SHOW_LOGO: boolean;
   SHOW_HEADER_TITLE: boolean; // Whether to show the CLIENT_NAME title text
   SHOW_ADMIN_LINK: boolean;
@@ -24,5 +24,5 @@ export interface PublicConfig {
   BEACON_UI_ENABLED: boolean;
   BEACON_NETWORK_ENABLED: boolean;
   // Authentication
-  SESSION_REFETCH_INTERVAL_SECONDS: string; // Seconds between session refreshes, as an integer string: e.g., '120'
+  SESSION_REFETCH_INTERVAL_SECONDS: number; // Seconds between session refreshes: e.g., 120
 }

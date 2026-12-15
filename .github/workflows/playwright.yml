@@ -24,6 +24,15 @@ jobs:
       run: npm run test:e2e
       env:
         CI: true
+        # The server does not start without these (see src/js/env.server.ts). Tests mock the upstream APIs, so the
+        # .invalid hosts are never reached.
+        BENTO_PUBLIC_URL: http://localhost:5000
+        KATSU_URL: http://katsu.invalid
+        BENTO_AUTHZ_SERVICE_URL: http://authz.invalid
+        CLIENT_ID: bento_public_ci
+        CLIENT_SECRET: ci-placeholder
+        OPENID_CONFIG_URL: http://idp.invalid/.well-known/openid-configuration
+        AUTH_SECRET: ci-placeholder-not-a-real-secret
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:

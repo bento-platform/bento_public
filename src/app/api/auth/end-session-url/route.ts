@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     const url = new URL(endSessionEndpoint);
     const idToken = (await getServerJwt(request))?.id_token;
     if (idToken) url.searchParams.set('id_token_hint', idToken);
-    if (CLIENT_ID) url.searchParams.set('client_id', CLIENT_ID);
+    url.searchParams.set('client_id', CLIENT_ID);
     url.searchParams.set('post_logout_redirect_uri', `${PUBLIC_URL}/`);
     return Response.json({ endSessionUrl: url.toString() }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {

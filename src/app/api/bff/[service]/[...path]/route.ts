@@ -46,7 +46,6 @@ async function proxy(
   ctx: { params: Promise<{ service: string; path: string[] }> }
 ): Promise<Response> {
   const { service } = await ctx.params;
-  if (!UPSTREAM_URL) return jsonError(500, 'Proxy upstream is not configured');
   if (!isBffService(service)) return jsonError(404, 'Unknown service');
 
   // Cookies are sent automatically on cross-site requests unless SameSite blocks them, so also verify the origin of

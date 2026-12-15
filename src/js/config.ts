@@ -14,7 +14,7 @@ export const PUBLIC_URL = PUBLIC_URL_NO_TRAILING_SLASH + '/';
 // Bento Public display flags
 export const TRANSLATED = config.TRANSLATED;
 export const TRANSLATED_LOGO = config.TRANSLATED_LOGO;
-export const LOGO_HEIGHT = parseInt(config.LOGO_HEIGHT);
+export const LOGO_HEIGHT = config.LOGO_HEIGHT;
 export const SHOW_LOGO = config.SHOW_LOGO;
 export const SHOW_HEADER_TITLE = config.SHOW_HEADER_TITLE;
 export const SHOW_ADMIN_LINK = config.SHOW_ADMIN_LINK;
@@ -56,4 +56,4 @@ export const BEACON_UI_ENABLED = config.BEACON_UI_ENABLED;
 export const BEACON_NETWORK_ENABLED = config.BEACON_NETWORK_ENABLED;
 
 // Authentication
-export const SESSION_REFETCH_INTERVAL_SECONDS = parseInt(config.SESSION_REFETCH_INTERVAL_SECONDS);
+export const SESSION_REFETCH_INTERVAL_SECONDS = config.SESSION_REFETCH_INTERVAL_SECONDS;

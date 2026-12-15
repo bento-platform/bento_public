@@ -7,7 +7,7 @@ export const MOCK_CONFIG = {
   PUBLIC_URL: null,
   TRANSLATED: false,
   TRANSLATED_LOGO: false,
-  LOGO_HEIGHT: '32',
+  LOGO_HEIGHT: 32,
   SHOW_LOGO: true,
   SHOW_HEADER_TITLE: true,
   SHOW_ADMIN_LINK: false,
