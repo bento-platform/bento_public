@@ -2,9 +2,10 @@
 // server-only fails the build if a Client Component imports this module.
 import 'server-only';
 
-import { makeAuthorizationHeader } from 'bento-auth-js';
+import { makeAuthorizationHeader, type Resource } from 'bento-auth-js';
 import type { NextRequest } from 'next/server';
 import { getServerAccessToken } from '@/auth';
+import { AUTHZ_URL } from '@/env.server';
 
 const FORWARDED_REQUEST_HEADERS = [
   // So that services localize their responses.
@@ -24,4 +25,22 @@ export const makeUpstreamHeaders = async (request: NextRequest): Promise<Headers
     if (value !== null) headers.set(name, value);
   }
   return headers;
+};
+
+/** Whether the user has one permission on one resource, from the authorization service. */
+export const evaluatePermission = async (
+  resource: Resource,
+  permission: string,
+  upstreamHeaders: Headers
+): Promise<boolean> => {
+  const headers = new Headers(upstreamHeaders);
+  headers.set('Content-Type', 'application/json');
+  const res = await fetch(`${AUTHZ_URL}/policy/evaluate_one`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ resource, permission }),
+  });
+  if (!res.ok) throw new Error(`Authorization service responded with ${res.status}`);
+  const { result } = (await res.json()) as { result: boolean };
+  return result === true;
 };

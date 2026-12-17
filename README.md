@@ -10,6 +10,12 @@ it directly.
 - Node Package Manager
 
 
+## Documentation
+
+- [PCGL study data downloads](./docs/pcgl-study-downloads.md): the ZIP and XLSX study downloads, their access
+  checks, and the object storage configuration they need.
+
+
 ## Development
 
 ### Adding a new environment configuration variable
