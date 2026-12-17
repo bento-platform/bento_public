@@ -51,6 +51,7 @@ const fetchPermissions = async (resources: Resource[], upstreamHeaders: Headers)
  * The access token is read from the session cookie on the server (see makeUpstreamHeaders).
  */
 export async function GET(request: NextRequest) {
+  // TODO: move this check to central validation during the env var validation PR.
   if (!KATSU_URL || !AUTHZ_URL) {
     console.error('KATSU_URL and BENTO_AUTHZ_SERVICE_URL must be set to list projects');
     return json({ message: 'Projects endpoint is not configured' }, 500);
