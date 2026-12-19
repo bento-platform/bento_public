@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:24-trixie-slim AS install
+FROM --platform=$BUILDPLATFORM node:25-trixie-slim AS install
 
 WORKDIR /bento-public
 

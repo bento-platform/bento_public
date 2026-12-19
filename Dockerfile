@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:24-trixie-slim AS build
+FROM --platform=$BUILDPLATFORM node:25-trixie-slim AS build
 
 # Build bento_public with Next.js
 #  - Use BUILDPLATFORM for running the build, since it should perform a lot better.
@@ -23,7 +23,7 @@ COPY public public
 
 RUN npm run build
 
-FROM node:24-trixie-slim
+FROM node:25-trixie-slim
 
 LABEL org.opencontainers.image.description="Bento Public: a publicly accessible portal for clinical datasets."
 
