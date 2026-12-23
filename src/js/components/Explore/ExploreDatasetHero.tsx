@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type HTMLProps, type ReactNode } from 'react';
 import { Button, Flex, Popover, Typography } from 'antd';
 import {
   CalendarOutlined,
@@ -9,6 +9,7 @@ import {
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
+import clsx from 'clsx';
 
 import { APPLY_FOR_ACCESS_URL, PCGL_MODE } from '@/config';
 
@@ -29,14 +30,14 @@ import DatasetGetStudyDataButton from '@Util/DatasetGetStudyDataButton';
 
 type RecordRow = { icon: ReactNode; label: string; value: ReactNode };
 
-const ExploreDatasetHero = ({ dataset }: { dataset: Dataset }) => {
+export const DatasetProvenanceSummary = ({
+  dataset,
+  inDatasetCard,
+  className,
+  ...props
+}: HTMLProps<HTMLDListElement> & { dataset: Dataset; inDatasetCard?: boolean }) => {
   const t = useTranslationFn();
-  const navigateToSameScopeUrl = useNavigateToSameScopeUrl();
   const { isSoleDataset } = useSelectedScope();
-
-  // In PCGL mode (always a dataset scope here), hasAccess means download:metadata, i.e. the user can get the study data.
-  const { hasAccess, hasAttempted } = useDatasetAccess();
-  const canApplyForAccess = !!APPLY_FOR_ACCESS_URL && hasAttempted && !hasAccess;
 
   const statusContextLabel = dataset.study_context ?? null;
 
@@ -87,14 +88,14 @@ const ExploreDatasetHero = ({ dataset }: { dataset: Dataset }) => {
       value: dataset.last_modified,
     });
   }
-  if (dataset.privacy) {
+  if (dataset.privacy && !inDatasetCard) {
     rows.push({
       icon: <SafetyOutlined aria-hidden="true" />,
       label: t('provenance.record.access'),
       value: dataset.privacy,
     });
   }
-  if (statusContextLabel || dataset.study_status) {
+  if ((statusContextLabel || dataset.study_status) && !inDatasetCard) {
     rows.push({
       icon: <SolutionOutlined aria-hidden="true" />,
       label: t('provenance.record.status'),
@@ -131,21 +132,34 @@ const ExploreDatasetHero = ({ dataset }: { dataset: Dataset }) => {
   }
 
   return (
+    <dl className={clsx(className, 'explore-hero-record-list')} {...props}>
+      {rows.map((row) => (
+        <div className="explore-hero-record-row" key={row.label}>
+          {row.icon}
+          <dt className="explore-hero-record-label">{row.label}</dt>
+          <dd className="explore-hero-record-value">{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+};
+
+const ExploreDatasetHero = ({ dataset }: { dataset: Dataset }) => {
+  const t = useTranslationFn();
+  const navigateToSameScopeUrl = useNavigateToSameScopeUrl();
+
+  // In PCGL mode (always a dataset scope here), hasAccess means download:metadata, i.e. the user can get the study data.
+  const { hasAccess, hasAttempted } = useDatasetAccess();
+  const canApplyForAccess = !!APPLY_FOR_ACCESS_URL && hasAttempted && !hasAccess;
+
+  return (
     <div className="explore-hero">
       <section className="explore-hero-main shadow rounded-xl distinguished">
         <DatasetDescription dataset={dataset} />
       </section>
 
       <section className="explore-hero-record shadow rounded-xl">
-        <dl className="explore-hero-record-list">
-          {rows.map((row) => (
-            <div className="explore-hero-record-row" key={row.label}>
-              {row.icon}
-              <dt className="explore-hero-record-label">{row.label}</dt>
-              <dd className="explore-hero-record-value">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <DatasetProvenanceSummary dataset={dataset} />
         <Flex gap="medium" className="explore-hero-record-actions">
           <Button
             icon={<SolutionOutlined aria-hidden="true" />}
