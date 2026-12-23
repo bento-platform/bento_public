@@ -1585,7 +1585,7 @@ body {
   border: 1px solid var(--pm-border); border-radius: 10px; overflow: hidden;
 }
 .kv-row { background: #fff; padding: 11px 14px; display: flex; flex-direction: column; gap: 3px; }
-.kv-row.span { grid-column: 1 / -1; }
+.kv-row.span, .kv.span-all .kv-row { grid-column: 1 / -1; }
 dt.kv-k .kv-icon { margin-right: 8px; }
 dt.kv-k {
   font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
