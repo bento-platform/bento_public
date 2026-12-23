@@ -28,12 +28,25 @@ const IdentifiersSectionContent = ({ dataset }: IdentifiersSectionContentProps) 
       ),
       valueClassName: 'font-mono text-xs',
     },
-    {
+  ];
+
+  if (dataset.pcgl_dac_id) {
+    kvItems.push({
+      itemKey: 'dac_id',
+      label: t('provenance.record.dac_id'),
+      value: dataset.pcgl_dac_id,
+    });
+  }
+
+  if (!PCGL_MODE) {
+    // Schema version is confusing in the PCGL context, where study metadata definitions have a version independent of
+    // the Bento Dataset schema. Therefore, we hide the Bento Dataset schema version in PCGL mode.
+    kvItems.push({
       itemKey: 'schema_version',
       label: t('provenance.schema_version'),
       value: dataset.schema_version,
-    },
-  ];
+    });
+  }
 
   if (!PCGL_MODE && !isSoleProject) {
     // Project ID is not currently meaningful in the PCGL context
