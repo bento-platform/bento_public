@@ -36,6 +36,8 @@ const Catalogue = () => {
   const breakpoints = useBreakpoint();
   const railOverlay = !breakpoints.lg;
   const singleCol = view !== 'grid' || !breakpoints.md;
+  const wideCard = singleCol && breakpoints.md;
+
   const [railOpen, setRailOpen] = useState(false);
 
   const allDatasets = useMemo(
@@ -127,7 +129,7 @@ const Catalogue = () => {
               {filtered.map(({ dataset, project }) => (
                 <Dataset
                   key={dataset.identifier}
-                  format="card"
+                  format={wideCard ? 'wide-card' : 'card'}
                   parentProjectID={project.identifier}
                   dataset={dataset}
                   project={project}

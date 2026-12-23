@@ -1,8 +1,7 @@
-import { lazy, Suspense, type ReactNode, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 
-import { Avatar, Button, Card, Flex, List, Typography } from 'antd';
+import { Button, Card, Flex, Typography } from 'antd';
 import { PieChartOutlined, SolutionOutlined } from '@ant-design/icons';
-import { FaDatabase } from 'react-icons/fa';
 
 import { PCGL_MODE } from '@/config';
 import type { DiscoveryScope } from '@/features/metadata/metadata.store';
@@ -11,7 +10,6 @@ import type { Project } from '@/types/metadata';
 import { BentoRoute } from '@/types/routes';
 import { recordDatasetBackTarget } from '@/features/ui/recordDatasetBackTarget.thunk';
 import type { KatsuEntityCountsOrBooleans } from '@/types/entities';
-import { getCurrentPage } from '@/utils/router';
 import { useAppDispatch, useLanguage, useTranslationFn } from '@/hooks';
 import { useNavigateToScope } from '@/hooks/navigation';
 import { nonEmptyCounts } from '@/utils/counts';
@@ -21,10 +19,10 @@ import CountsDisplay from '@Util/CountsDisplay';
 import RoundedCountsInfo from '@Util/RoundedCountsInfo';
 import DatasetLockIcon from '@Util/DatasetLockIcon';
 import StatusBadge from '@Util/StatusBadge';
-import TruncatedParagraph from '@Util/TruncatedParagraph';
 import KeywordList from './KeywordList';
 import ProgramPill from './Catalogue/ProgramPill';
 import ProjectPill from './Catalogue/ProjectPill';
+import { DatasetProvenanceSummary } from '@/components/Explore/ExploreDatasetHero';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -39,13 +37,12 @@ const Dataset = ({
   dataset,
   format,
   project,
-  selected,
   filteredCounts,
   fromProject,
 }: {
   parentProjectID: string;
   dataset: Dataset;
-  format: 'list-item' | 'card';
+  format: 'card' | 'wide-card';
   project?: Project;
   selected?: boolean;
   filteredCounts?: KatsuEntityCountsOrBooleans;
@@ -56,7 +53,6 @@ const Dataset = ({
   const language = useLanguage();
   const dispatch = useAppDispatch();
   const navigateToScope = useNavigateToScope();
-  const page = getCurrentPage();
   const t = useTranslationFn();
 
   const [provenanceModalOpen, setProvenanceModalOpen] = useState(false);
@@ -80,7 +76,6 @@ const Dataset = ({
     },
     [dispatch, navigateToScope, scope, parentProjectID, identifier, fromProject]
   );
-  const onNavigateCurrent = useCallback(() => navigateToDataset(page), [navigateToDataset, page]);
   const onNavigateExplore = useCallback(() => navigateToDataset(BentoRoute.Explore), [navigateToDataset]);
 
   const openProvenanceModal = useCallback(() => {
@@ -94,78 +89,69 @@ const Dataset = ({
   const hasData = nonEmptyCounts(dataset.counts_by_entity);
   const faded = !!filteredCounts && Object.values(filteredCounts).every((c) => !c) && hasData;
 
-  let inner: ReactNode;
+  // Fall back to database record update timestamp
+  const updatedDate = dataset.last_modified ?? dataset.updated_at;
+  const updatedStr = updatedDate ? isoDateToString(updatedDate, language) : undefined;
 
-  if (format === 'list-item') {
-    inner = (
-      <List.Item
-        className={`cursor-pointer select-dataset-item${selected ? ' selected' : ''}`}
-        key={identifier}
-        onClick={onNavigateCurrent}
-      >
-        <List.Item.Meta
-          avatar={<Avatar icon={<FaDatabase />} />}
-          title={t(title)}
-          description={<TruncatedParagraph>{t(description)}</TruncatedParagraph>}
-        />
-      </List.Item>
-    );
-  } else if (format === 'card') {
-    // Fall back to database record update timestamp
-    const updatedDate = dataset.last_modified ?? dataset.updated_at;
-    const updatedStr = updatedDate ? isoDateToString(updatedDate, language) : undefined;
-
-    inner = (
-      <Card className="catalogue-card" style={{ opacity: faded ? 0.5 : undefined }}>
-        <Flex justify="space-between" align="flex-start" gap={8}>
-          <Title level={3} className="h-as-5 catalogue-card__title">
-            {t(title)}
-          </Title>
-          <Flex align="center" gap={8} className="catalogue-card__corner">
-            {dataset.study_status && <StatusBadge status={dataset.study_status} />}
-            <DatasetLockIcon
-              project={parentProjectID}
-              dataset={identifier}
-              applyVia="link"
-              className="catalogue-card__lock"
-            />
-          </Flex>
+  const inner = (
+    <Card className="catalogue-card" style={{ opacity: faded ? 0.5 : undefined }}>
+      <Flex justify="space-between" align="flex-start" gap={8}>
+        <Title level={3} className="h-as-5 catalogue-card__title">
+          {t(title)}
+        </Title>
+        <Flex align="center" gap={8} className="catalogue-card__corner">
+          {dataset.study_status && <StatusBadge status={dataset.study_status} />}
+          <DatasetLockIcon
+            project={parentProjectID}
+            dataset={identifier}
+            applyVia="link"
+            className="catalogue-card__lock"
+          />
         </Flex>
+      </Flex>
 
-        {updatedStr && (
-          <Text className="catalogue-card__meta">
-            {t('Updated')} {updatedStr}
-            {dataset.privacy && ` · ${dataset.privacy}`}
-          </Text>
+      {updatedStr && (
+        <Text className="catalogue-card__meta">
+          {t('Updated')} {updatedStr}
+          {dataset.privacy && ` · ${dataset.privacy}`}
+        </Text>
+      )}
+
+      {PCGL_MODE ? program && <ProgramPill program={program} /> : project && <ProjectPill project={project} />}
+
+      <Flex gap={16}>
+        <div className="flex-1">
+          {description && (
+            <Paragraph
+              ellipsis={{
+                rows: 3,
+                expandable: true,
+                symbol: <span className="catalogue-card__expand-symbol">{t('dataset.expand')}</span>,
+              }}
+              className="catalogue-card__description"
+            >
+              {t(description)}
+            </Paragraph>
+          )}
+
+          <KeywordList keywords={keywords} max={MAX_KEYWORDS} className="mt-2" />
+        </div>
+        {format === 'wide-card' && (
+          <DatasetProvenanceSummary dataset={dataset} inDatasetCard style={{ width: '400px' }} />
         )}
+      </Flex>
 
-        {PCGL_MODE ? program && <ProgramPill program={program} /> : project && <ProjectPill project={project} />}
+      <div className="flex-1" />
 
-        {description && (
-          <Paragraph
-            ellipsis={{
-              rows: 3,
-              expandable: true,
-              symbol: <span className="catalogue-card__expand-symbol">{t('dataset.expand')}</span>,
-            }}
-            className="catalogue-card__description"
-          >
-            {t(description)}
-          </Paragraph>
-        )}
+      {counts && (
+        <Flex align="center" justify="space-between" gap={16} wrap className="catalogue-card__counts-row">
+          <CountsDisplay counts={counts} totalCounts={filteredCounts ? dataset.counts_by_entity : undefined} />
+          {countRounding !== null && <RoundedCountsInfo rounding={countRounding} className="count-item__icon" />}
+        </Flex>
+      )}
 
-        <KeywordList keywords={keywords} max={MAX_KEYWORDS} className="mt-2" />
-
-        <div className="flex-1" />
-
-        {counts && (
-          <Flex align="center" justify="space-between" gap={16} wrap className="catalogue-card__counts-row">
-            <CountsDisplay counts={counts} totalCounts={filteredCounts ? dataset.counts_by_entity : undefined} />
-            {countRounding !== null && <RoundedCountsInfo rounding={countRounding} className="count-item__icon" />}
-          </Flex>
-        )}
-
-        <Flex gap={8} className="catalogue-card__actions mt-3" wrap>
+      <Flex className="mt-3">
+        <Flex gap={8} className={'catalogue-card__actions' + (format === 'card' ? ' flex-1' : '')} wrap>
           {hasData && (
             // hasData checks counts_by_entity, which is a proxy for having dataset-level counts permissions, but we
             // load them earlier than permissions so we 'cheat' a little (don't explicitly check permissions) to avoid
@@ -178,11 +164,10 @@ const Dataset = ({
             {t('About')}
           </Button>
         </Flex>
-      </Card>
-    );
-  } else {
-    inner = <span className="error-text">UNIMPLEMENTED</span>;
-  }
+        {format === 'wide-card' && <div className="flex-1" />}
+      </Flex>
+    </Card>
+  );
 
   return (
     <>
